@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://b8gt61oaf7wvn"]
+
+[ext_resource type="PackedScene" uid="uid://bxk8ytestcard123" path="res://src/cards/test_card.tscn" id="Main_TestCard"]
+
+[node name="Main" type="Node2D"]
+
+[node name="TestCard" parent="." instance=ExtResource("Main_TestCard")]

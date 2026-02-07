@@ -1,0 +1,36 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Import files
+.import/
+export/
+
+# Build files
+*.import
+*.uid
+
+# Temporary files
+*.tmp
+*.temp
+godot_mcp_test_write.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# User-specific files
+*.local
+
+# Keep documentation and source
+!.claude/
+!design/
+!development/
+!src/
+!README.md
+!*.md
+!project.godot

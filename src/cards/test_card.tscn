@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bli8113drf8t7"]
+
+[ext_resource type="Script" path="res://src/cards/card_move.gd" id="1_cardmove"]
+
+[node name="TestCard" type="Sprite2D"]
+script = ExtResource("1_cardmove")
+position = Vector2(576, 324)
