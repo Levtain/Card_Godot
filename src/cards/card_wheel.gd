@@ -1,21 +1,22 @@
 extends Node2D
+class_name CardWheel
 
 ## CardWheel.gd - 卡牌轮式展示系统
 ##
 ## 复刻自 CardWheel.cs (Godot 4.1 + C#)
 ## 核心功能：椭圆布局、左右旋转、ZIndex排序
 ##
-## 注意：此脚本暂不实现，等CardMove完成后再开始
+## 重要：CardWheel不创建卡牌，而是管理已有的Card节点
 
 # ===== 导出参数（可编辑） =====
 
 @export var eta: float = 120000.0
 @export var tau: float = 0.25
-@export var circle_a: float = 900.0  # 椭圆长轴
-@export var circle_b: float = 200.0  # 椭圆短轴
+@export var circle_a: float = 900.0  # 椭圆长轴（源代码900px）
+@export var circle_b: float = 200.0  # 椭圆短轴（源代码200px）
 @export var sa: float = -0.0025
 @export var a_angle: float = 0.05
-@export var center: Vector2 = Vector2(0, 0)
+@export var center: Vector2 = Vector2(0, 0)  # 在_ready()中设置为屏幕中心
 
 # ===== 内部变量 =====
 
@@ -40,35 +41,98 @@ static func get_wheel() -> CardWheel:
 # ===== 初始化 =====
 
 func _ready() -> void:
-	# TODO: 加载卡牌
-	pass
+	# 使用场景文件中设置的position作为椭圆中心
+	# 不要在代码中覆盖，场景中的position = Vector2(576, 324)就是椭圆中心
+	center = position
+
+	# 遍历父节点的所有子节点，找到所有Card节点
+	var parent_node = get_parent()
+	if parent_node:
+		for child in parent_node.get_children():
+			if child is Card:  # 识别Card类型（Card继承自CardMove）
+				cards.append(child)
+				print("CardWheel found card: ", child.card_id, " (", child.card_name, ")")
+
+	print("CardWheel initialized with ", cards.size(), " cards")
+	print("  Center: ", center)
+	print("  Circle size: ", circle_a, " x ", circle_b)
 
 # ===== 每帧更新 =====
 
 func _process(delta: float) -> void:
-	# TODO: 处理添加/删除卡牌
-	# TODO: 移动卡牌（椭圆布局）
-	# TODO: 调整角度（旋转对齐）
-	pass
+	move_cards()
+	adjust_z_index()
 
-# ===== TODO: 待实现功能 =====
+# ===== 移动卡牌到椭圆位置 =====
 
-# func add_card(card_id: int, pos: int) -> int:
-# 	# 添加卡牌到轮式
-# 	pass
+func move_cards() -> void:
+	var card_num = cards.size()
 
-# func delete_card(card_id: int) -> int:
-# 	# 从轮式删除卡牌
-# 	pass
+	# 如果正在拖拽卡牌，暂停移动
+	for card in cards:
+		if card.state == 1:  # Dragging
+			return
 
-# func move_cards():
-# 	# 移动卡牌到椭圆位置
-# 	pass
+	# 计算每张卡牌在椭圆上的位置
+	for i in range(card_num):
+		var card_angle = i * 2 * PI / card_num + angle
+		var target_pos = Vector2(
+			cos(card_angle) * circle_a,
+			sin(card_angle) * circle_b
+		) + center
 
-# func adjust_angle():
-# 	# 调整旋转角度
-# 	pass
+		# 平滑移动到目标位置（插值）
+		var card = cards[i]
+		card.position += (target_pos - card.position) * tau
 
-# func front_card() -> CardMove:
-# 	# 返回最前面的卡牌
-# 	pass
+# ===== 调整ZIndex排序 =====
+
+func adjust_z_index() -> void:
+	var card_num = cards.size()
+
+	# 根据Y坐标排序
+	var sorted_cards = cards.duplicate()
+	sorted_cards.sort_custom(func(a, b): return a.global_position.y < b.global_position.y)
+
+	# 设置ZIndex（前面的在上层）
+	for i in range(card_num):
+		var card = sorted_cards[i]
+
+		# 最前面的卡牌可以拖拽
+		if i == card_num - 1:
+			card.can_drag = 1
+			card.modulate = Color(1, 1, 1, 1)
+			card.scale = Vector2(1, 1)
+		else:
+			card.can_drag = 0
+			# 后面的卡牌变暗
+			var brightness = 0.35 + 0.125 * i / card_num
+			card.modulate = Color(brightness, brightness, brightness, 1)
+			# 后面的卡牌缩小
+			card.scale = Vector2(0.75 + 0.125 * i / card_num, 0.75 + 0.125 * i / card_num)
+
+		card.z_index = i * 2
+
+# ===== 添加卡牌 =====
+
+func add_card(card_id: int, pos: int) -> int:
+	if pos >= 0 and pos < cards.size():
+		cards.insert(pos, cards[card_id])
+	return pos
+
+# ===== 删除卡牌 =====
+
+func delete_card(card_id: int) -> int:
+	for j in range(cards.size()):
+		if cards[j].card_id == card_id:
+			cards.remove_at(j)
+			return j
+	return 0
+
+# ===== 获取最前面的卡牌 =====
+
+func front_card() -> Card:
+	for i in range(cards.size()):
+		if cards[i].can_drag == 1:
+			return cards[i]
+	return null

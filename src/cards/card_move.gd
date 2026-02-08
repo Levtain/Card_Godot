@@ -1,4 +1,5 @@
 extends Sprite2D
+class_name CardMove
 
 ## CardMove.gd - 卡牌拖拽系统
 ##
@@ -30,9 +31,10 @@ var state: int = 0
 var viewrect: Rect2
 var drag_original_y: float
 var is_use: int = 0
-var can_drag: int = 0
+var can_drag: int = 1  # 测试阶段：默认允许拖拽
 var leave_place: int = 0
 var n_scale: Vector2 = Vector2(1, 1)
+var _initialized: bool = false  # 标记是否已初始化位置
 
 # ===== 初始化 =====
 
@@ -44,20 +46,18 @@ func _ready() -> void:
 	upper_y = viewrect.position.y + viewrect.size.y * upper_y_bound
 	lower_y = viewrect.position.y + viewrect.size.y * lower_y_bound
 
-	# 设置初始位置
-	_initial_position = position
-
-	# TODO: 加载卡牌纹理（当前用纯色矩形测试）
-	# texture = load("res://path/to/card_texture.png")
+	# 不设置初始位置，等待CardWheel通过move_cards()移动到椭圆位置
+	# _initial_position = position
 
 	# 创建纯色矩形（用于测试）
 	var texture = ImageTexture.new()
-	var image = Image.create(100, 150, false, Image.FORMAT_RGB8)
+	var image = Image.create(200, 300, false, Image.FORMAT_RGB8)  # 增大到200×300
 	image.fill(Color(0.5, 0.7, 1.0))  # 蓝色
 	texture.set_image(image)
 	self.texture = texture
 
-	print("Card ", card_id, " initialized at position ", position)
+	# 输出调试信息
+	print("Card ", card_id, " initialized")
 
 # ===== 每帧更新 =====
 
@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 
 # ===== 检测拖拽状态 =====
 
-func check_draging() -> void:
+func check_dragging() -> void:
 	# 检查鼠标是否在当前节点上
 	if _is_mouse_on_node():
 		if can_drag == 1:
@@ -83,10 +83,13 @@ func check_state() -> void:
 	match state:
 		0:  # Initial
 			if _dragging:
-				_initial_position = position
+				# 第一次拖拽时设置初始位置
+				if not _initialized:
+					_initial_position = position
+					_initialized = true
+
 				drag_original_y = _initial_position.y
-				# TODO: 通知CardWheel删除此卡
-				leave_place = 0  # CardWheel.get_wheel().delete_card(card_id)
+				leave_place = 0
 				z_index = 300
 				state = 1
 
@@ -101,8 +104,6 @@ func check_state() -> void:
 				else:
 					# 未达到边界，返回原位
 					position = _initial_position
-					# TODO: 通知CardWheel添加此卡
-					# CardWheel.get_wheel().add_card(card_id, leave_place)
 					state = 0
 
 		2:  # Dragged Out
@@ -141,33 +142,26 @@ func do_state() -> void:
 # ===== 平滑缩放 =====
 
 func check_sprite() -> void:
-	scale += (0.5 * n_scale - scale) * 0.1
+	# 使用更快的插值速度，让缩放更丝滑
+	scale += (n_scale - scale) * 0.2
 
-# ===== 使用卡牌 =====
+# ===== 使用卡牌（虚方法，由Card子类实现） =====
 
-func use_card():
-	# TODO: 触发卡牌效果
-	if is_use == 1:
-		print("Card ", card_id, " swiped UP - Gain score")
-		# TODO: 上划得分逻辑
-	else:
-		print("Card ", card_id, " swiped DOWN - Use effect")
-		# TODO: 下划发挥功能逻辑
+## 虚方法：卡牌被使用时触发
+## 由Card子类重写，实现具体游戏逻辑（得分、效果等）
+func use_card() -> void:
+	pass
 
 # ===== 工具函数 =====
 
 func _is_mouse_on_node() -> bool:
 	var mouse_pos = get_viewport().get_mouse_position()
-	var texture_rect = Rect2(global_position, get_texture().get_size() * scale)
+	var texture_size = get_texture().get_size() * scale
+	# Sprite2D的position是中心点，需要转换为左上角
+	var texture_rect = Rect2(global_position - texture_size / 2, texture_size)
 	return texture_rect.has_point(mouse_pos)
 
-# ===== 输入事件处理 =====
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				if _is_mouse_on_node() and can_drag == 1:
-					_dragging = true
-			else:
-				_dragging = false
+# 设置初始位置（由CardWheel调用）
+func set_initial_position(pos: Vector2) -> void:
+	_initial_position = pos
+	_initialized = true
