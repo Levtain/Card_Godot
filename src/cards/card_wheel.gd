@@ -28,6 +28,11 @@ var press_mouse_pos: Vector2
 var is_fixed: bool = false
 var fixed_angle_index: int = 0
 
+# ⭐ P0-5: 延迟队列（避免在_process()遍历时修改数组）
+var add_wait: Array = []         # 等待添加的卡牌
+var add_pos_wait: Array = []     # 等待添加的位置
+var delete_wait: Array = []      # 等待删除的card_id
+
 # ===== 单例模式 =====
 
 static var instance: CardWheel
@@ -51,17 +56,43 @@ func _ready() -> void:
 		for child in parent_node.get_children():
 			if child is Card:  # 识别Card类型（Card继承自CardMove）
 				cards.append(child)
-				print("CardWheel found card: ", child.card_id, " (", child.card_name, ")")
+				# print("CardWheel found card: ", child.card_id, " (", child.card_name, ")")
 
-	print("CardWheel initialized with ", cards.size(), " cards")
-	print("  Center: ", center)
-	print("  Circle size: ", circle_a, " x ", circle_b)
+	# print("CardWheel initialized with ", cards.size(), " cards")
+	# print("  Center: ", center)
+	# print("  Circle size: ", circle_a, " x ", circle_b)
 
 # ===== 每帧更新 =====
 
 func _process(delta: float) -> void:
+	_handle_add_delete()  # ⭐ P0-5: 第一步处理队列
 	move_cards()
 	adjust_z_index()
+
+# ===== 延迟队列批量处理（P0-5） =====
+
+func _handle_add_delete() -> void:
+	# 批量处理add操作
+	for i in range(add_wait.size()):
+		var card = add_wait[i]
+		var pos = add_pos_wait[i]
+		if pos >= 0 and pos < cards.size():
+			cards.insert(pos, card)
+		else:
+			cards.append(card)
+
+	# 批量处理delete操作
+	for i in range(delete_wait.size()):
+		var card_id = delete_wait[i]
+		for j in range(cards.size()):
+			if cards[j].card_id == card_id:
+				cards.remove_at(j)
+				break
+
+	# 清空队列
+	add_wait.clear()
+	add_pos_wait.clear()
+	delete_wait.clear()
 
 # ===== 移动卡牌到椭圆位置 =====
 
@@ -72,6 +103,17 @@ func move_cards() -> void:
 	for card in cards:
 		if card.state == 1:  # Dragging
 			return
+
+	# ⭐ CiGA关键检查：如果鼠标在空白处按下，不移动卡牌（避免"长按时位移"）
+	var mouse_pos = get_global_mouse_position()
+	var is_mouse_on_empty_space = true
+	for card in cards:
+		if card.is_mouse_on_card(mouse_pos):
+			is_mouse_on_empty_space = false
+			break
+
+	if is_mouse_on_empty_space and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
 
 	# 计算每张卡牌在椭圆上的位置
 	for i in range(card_num):
@@ -102,7 +144,9 @@ func adjust_z_index() -> void:
 		if i == card_num - 1:
 			card.can_drag = 1
 			card.modulate = Color(1, 1, 1, 1)
-			card.scale = Vector2(1, 1)
+			# ⭐ P0-2修复：只在INITIAL状态时设置scale，避免覆盖DRAGGING/RETURNING的插值
+			if card.state == CardMove.State.INITIAL:
+				card.scale = Vector2(1, 1)
 		else:
 			card.can_drag = 0
 			# 后面的卡牌变暗
@@ -115,17 +159,21 @@ func adjust_z_index() -> void:
 
 # ===== 添加卡牌 =====
 
-func add_card(card_id: int, pos: int) -> int:
-	if pos >= 0 and pos < cards.size():
-		cards.insert(pos, cards[card_id])
+func add_card(card: Card, pos: int) -> int:
+	# ⭐ P0-5: 只记录到队列，不立即修改cards数组
+	# 接受Card对象而不是card_id，避免在handle_add_delete()中遍历父节点
+	add_wait.append(card)
+	add_pos_wait.append(pos)
 	return pos
 
 # ===== 删除卡牌 =====
 
 func delete_card(card_id: int) -> int:
+	# ⭐ P0-5: 只记录到队列，不立即从cards数组删除
+	delete_wait.append(card_id)
 	for j in range(cards.size()):
 		if cards[j].card_id == card_id:
-			cards.remove_at(j)
+			# 返回索引，让调用者记录位置
 			return j
 	return 0
 
