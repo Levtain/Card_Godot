@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://dq8nkyr4x8jmv"]
+
+[ext_resource type="Script" path="res://src/EventBusTest.gd" id="1_2k8vh"]
+
+[node name="EventBusTest" type="Node"]
+script = ExtResource("1_2k8vh")

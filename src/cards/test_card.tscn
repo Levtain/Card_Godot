@@ -4,4 +4,3 @@
 
 [node name="TestCard" type="Sprite2D"]
 script = ExtResource("1_cardmove")
-position = Vector2(576, 324)

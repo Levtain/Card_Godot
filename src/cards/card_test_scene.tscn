@@ -1,0 +1,52 @@
+[gd_scene load_steps=3 format=3 uid="uid://card_test_scene"]
+
+[ext_resource type="Script" path="res://src/cards/card_wheel.gd" id="1_card_wheel"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(200, 280)
+
+[node name="CardTestScene" type="Node2D"]
+
+[node name="CardWheel" type="Node2D" parent="."]
+script = ExtResource("1_card_wheel")
+position = Vector2(960, 540)
+
+[node name="Card1" type="Sprite2D" parent="CardWheel"]
+script = ExtResource("res://src/cards/card.gd")
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 1)
+position = Vector2(540, 0)
+scale = Vector2(1, 1)
+z_index = 0
+
+[node name="Card2" type="Sprite2D" parent="CardWheel"]
+script = ExtResource("res://src/cards/card.gd")
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 1)
+position = Vector2(270, 120)
+scale = Vector2(0.875, 0.875)
+z_index = 2
+
+[node name="Card3" type="Sprite2D" parent="CardWheel"]
+script = ExtResource("res://src/cards/card.gd")
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 1)
+position = Vector2(-270, 120)
+scale = Vector2(0.875, 0.875)
+z_index = 4
+
+[node name="Card4" type="Sprite2D" parent="CardWheel"]
+script = ExtResource("res://src/cards/card.gd")
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 1)
+position = Vector2(-540, 0)
+scale = Vector2(0.75, 0.75)
+z_index = 6
+
+[node name="Card5" type="Sprite2D" parent="CardWheel"]
+script = ExtResource("res://src/cards/card.gd")
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 1)
+position = Vector2(0, -120)
+scale = Vector2(0.75, 0.75)
+z_index = 8

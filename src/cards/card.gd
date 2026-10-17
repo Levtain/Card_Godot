@@ -84,6 +84,9 @@ func use_card() -> void:
 		# TODO: 创建Effect类型的CardEvent并发送到MonoControl
 		# MonoControl.get_control().add_card_event(create_effect_event())
 
+		# 调用父类use_card()，触发卡牌删除（CiGA源码逻辑）
+		super.use_card()
+
 # ===== 卡牌事件创建（TODO: 后续实现） =====
 
 ## 创建得分事件

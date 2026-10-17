@@ -1,30 +1,29 @@
-[gd_scene load_steps=7 format=3 uid="uid://bb0dmmwtrn3ip"]
+[gd_scene format=3 uid="uid://bb0dmmwtrn3ip"]
 
-[ext_resource type="Script" path="res://src/cards/card_wheel.gd" id="1_cardwheel"]
-[ext_resource type="Script" path="res://src/cards/card.gd" id="2_card"]
+[ext_resource type="Script" uid="uid://dgc0hxwyilcjv" path="res://src/cards/card_wheel.gd" id="1_cardwheel"]
+[ext_resource type="Script" uid="uid://mde3dpw1fate" path="res://src/cards/card.gd" id="2_card"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" unique_id=261734887]
 
-[node name="CardWheel" type="Node2D" parent="."]
-position = Vector2(576, 324)  # 屏幕中心（相对于Main）
+[node name="CardWheel" type="Node2D" parent="." unique_id=1060758244]
+position = Vector2(576, 324)
 script = ExtResource("1_cardwheel")
 
-[node name="Card0" type="Sprite2D" parent="."]
+[node name="Card0" type="Sprite2D" parent="." unique_id=174045417]
 script = ExtResource("2_card")
-card_id = 0
 
-[node name="Card1" type="Sprite2D" parent="."]
+[node name="Card1" type="Sprite2D" parent="." unique_id=435650464]
 script = ExtResource("2_card")
 card_id = 1
 
-[node name="Card2" type="Sprite2D" parent="."]
+[node name="Card2" type="Sprite2D" parent="." unique_id=1768492401]
 script = ExtResource("2_card")
 card_id = 2
 
-[node name="Card3" type="Sprite2D" parent="."]
+[node name="Card3" type="Sprite2D" parent="." unique_id=1123114618]
 script = ExtResource("2_card")
 card_id = 3
 
-[node name="Card4" type="Sprite2D" parent="."]
+[node name="Card4" type="Sprite2D" parent="." unique_id=1506575865]
 script = ExtResource("2_card")
 card_id = 4

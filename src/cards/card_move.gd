@@ -240,7 +240,7 @@ func _check_state() -> void:
 		# n_scale每帧减0.05，缩小到0.1时调用use_card()并删除
 		n_scale -= Vector2(0.05, 0.05)
 		if n_scale.x < 0.1:
-			_use_card()
+			use_card()
 			queue_free()  # 删除节点（CiGA源码逻辑）
 		return  # 提前返回，防止重复执行
 
@@ -302,10 +302,10 @@ func _check_sprite() -> void:
 # ===== 使用卡牌（虚方法，子类重写） =====
 
 ## 使用卡牌，子类需要重写此方法
-func _use_card() -> void:
+func use_card() -> void:
 	# print("📄 CardMove._use_card() - 基类方法，子类应重写")
 	# TODO: 子类会重写此方法，通过EventBus发送信号
-
+	pass
 # ===== 返回计时器超时 =====
 
 func _on_return_timer_timeout() -> void:

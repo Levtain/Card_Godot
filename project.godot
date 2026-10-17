@@ -11,9 +11,18 @@ config_version=5
 [application]
 
 config/name="Card_Godot"
-run/main_scene="res://src/main_wheel.tscn"
+run/main_scene="res://src/card_system_test.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+EventBus="*res://src/EventBus.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 
 [physics]
 
